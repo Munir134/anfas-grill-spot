@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { useCart } from '../lib/CartContext';
 import { useLanguage } from '../lib/LanguageContext';
 import { markPendingTaqyeemiReview } from './AnfasTaqyeemiModal';
+import { ENABLE_ONLINE_ORDERING } from '../config/orderConfig';
 import {
   X,
   Plus,
@@ -56,7 +57,7 @@ export default function AnfasCartDrawer() {
     };
   }, [isCartOpen, closeCart]);
 
-  if (!isCartOpen) return null;
+  if (!ENABLE_ONLINE_ORDERING || !isCartOpen) return null;
 
   // Local calculation of accurate item totals
   const subtotal = items.reduce((sum, item) => {

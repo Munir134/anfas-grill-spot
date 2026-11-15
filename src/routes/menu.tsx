@@ -25,6 +25,7 @@ import {
 } from "lucide-react";
 import { useLanguage } from "../lib/LanguageContext";
 import { useCart } from "../lib/CartContext";
+import { ENABLE_ONLINE_ORDERING } from "../config/orderConfig";
 import {
   anfasCategories,
   MenuItem,
@@ -714,8 +715,8 @@ function MenuPage() {
                           </div>
                         </div>
 
-                        {/* In-Cart Pill on Image Top Corner if added */}
-                        {quantityInCart > 0 && (
+                        {/* In-Cart Pill on Image Top Corner if added (Guarded by ENABLE_ONLINE_ORDERING) */}
+                        {ENABLE_ONLINE_ORDERING && quantityInCart > 0 && (
                           <div className="absolute bottom-3 right-3 rtl:right-3 ltr:left-3 px-2.5 py-1 rounded-full bg-emerald-600 text-white text-xs font-bold flex items-center gap-1.5 shadow-md animate-in fade-in zoom-in-90 duration-200">
                             <Check className="h-3.5 w-3.5" />
                             <span>
@@ -758,69 +759,71 @@ function MenuPage() {
                             )}
                           </div>
 
-                          {/* Interactive Quantity Stepper or Add/Customize Button */}
-                          {quantityInCart > 0 && cartEntry && !item.hasModifiers ? (
-                            <div className="flex items-center gap-1.5 p-1 rounded-full bg-cream border border-border/80 shadow-xs">
-                              {/* Minus Button */}
+                          {/* Interactive Quantity Stepper or Add/Customize Button (Guarded by ENABLE_ONLINE_ORDERING toggle) */}
+                          {ENABLE_ONLINE_ORDERING && (
+                            quantityInCart > 0 && cartEntry && !item.hasModifiers ? (
+                              <div className="flex items-center gap-1.5 p-1 rounded-full bg-cream border border-border/80 shadow-xs">
+                                {/* Minus Button */}
+                                <button
+                                  type="button"
+                                  onClick={() => {
+                                    if (cartEntry.quantity === 1) {
+                                      removeItem(cartEntry.cartItemId);
+                                    } else {
+                                      updateQuantity(cartEntry.cartItemId, -1);
+                                    }
+                                  }}
+                                  className="h-7 w-7 rounded-full bg-background border border-border/80 flex items-center justify-center text-ink hover:text-primary active:scale-90 transition-transform cursor-pointer"
+                                  aria-label={lang === "ar" ? "تقليل الكمية" : "Decrease quantity"}
+                                >
+                                  <Minus className="h-3 w-3" />
+                                </button>
+
+                                {/* Quantity Display */}
+                                <span className="px-2 font-mono font-bold text-xs text-ink min-w-[20px] text-center">
+                                  {quantityInCart}
+                                </span>
+
+                                {/* Plus Button */}
+                                <button
+                                  type="button"
+                                  onClick={() => updateQuantity(cartEntry.cartItemId, 1)}
+                                  className="h-7 w-7 rounded-full bg-primary text-primary-foreground flex items-center justify-center hover:bg-brand-deep active:scale-90 transition-transform cursor-pointer"
+                                  aria-label={lang === "ar" ? "زيادة الكمية" : "Increase quantity"}
+                                >
+                                  <Plus className="h-3 w-3" />
+                                </button>
+                              </div>
+                            ) : (
                               <button
                                 type="button"
-                                onClick={() => {
-                                  if (cartEntry.quantity === 1) {
-                                    removeItem(cartEntry.cartItemId);
-                                  } else {
-                                    updateQuantity(cartEntry.cartItemId, -1);
-                                  }
-                                }}
-                                className="h-7 w-7 rounded-full bg-background border border-border/80 flex items-center justify-center text-ink hover:text-primary active:scale-90 transition-transform cursor-pointer"
-                                aria-label={lang === "ar" ? "تقليل الكمية" : "Decrease quantity"}
+                                onClick={() => handleAddItem(item, cat.id)}
+                                className={`inline-flex items-center gap-1.5 px-4 py-2.5 rounded-full text-xs font-bold shadow-sm active:scale-95 transition-all duration-200 cursor-pointer ${
+                                  isJustAdded
+                                    ? "bg-emerald-600 text-white"
+                                    : item.hasModifiers
+                                    ? "bg-amber-600 hover:bg-amber-700 text-white shadow-sm shadow-amber-600/30"
+                                    : "bg-primary text-primary-foreground hover:bg-brand-deep hover:shadow-md"
+                                }`}
                               >
-                                <Minus className="h-3 w-3" />
+                                {isJustAdded ? (
+                                  <>
+                                    <Check className="h-3.5 w-3.5" />
+                                    <span>{lang === "ar" ? "تمت الإضافة" : "Added"}</span>
+                                  </>
+                                ) : item.hasModifiers ? (
+                                  <>
+                                    <SlidersHorizontal className="h-3.5 w-3.5" />
+                                    <span>{lang === "ar" ? "تخصيص" : "Customize"}</span>
+                                  </>
+                                ) : (
+                                  <>
+                                    <Plus className="h-3.5 w-3.5" />
+                                    <span>{t("addToCart")}</span>
+                                  </>
+                                )}
                               </button>
-
-                              {/* Quantity Display */}
-                              <span className="px-2 font-mono font-bold text-xs text-ink min-w-[20px] text-center">
-                                {quantityInCart}
-                              </span>
-
-                              {/* Plus Button */}
-                              <button
-                                type="button"
-                                onClick={() => updateQuantity(cartEntry.cartItemId, 1)}
-                                className="h-7 w-7 rounded-full bg-primary text-primary-foreground flex items-center justify-center hover:bg-brand-deep active:scale-90 transition-transform cursor-pointer"
-                                aria-label={lang === "ar" ? "زيادة الكمية" : "Increase quantity"}
-                              >
-                                <Plus className="h-3 w-3" />
-                              </button>
-                            </div>
-                          ) : (
-                            <button
-                              type="button"
-                              onClick={() => handleAddItem(item, cat.id)}
-                              className={`inline-flex items-center gap-1.5 px-4 py-2.5 rounded-full text-xs font-bold shadow-sm active:scale-95 transition-all duration-200 cursor-pointer ${
-                                isJustAdded
-                                  ? "bg-emerald-600 text-white"
-                                  : item.hasModifiers
-                                  ? "bg-amber-600 hover:bg-amber-700 text-white shadow-sm shadow-amber-600/30"
-                                  : "bg-primary text-primary-foreground hover:bg-brand-deep hover:shadow-md"
-                              }`}
-                            >
-                              {isJustAdded ? (
-                                <>
-                                  <Check className="h-3.5 w-3.5" />
-                                  <span>{lang === "ar" ? "تمت الإضافة" : "Added"}</span>
-                                </>
-                              ) : item.hasModifiers ? (
-                                <>
-                                  <SlidersHorizontal className="h-3.5 w-3.5" />
-                                  <span>{lang === "ar" ? "تخصيص" : "Customize"}</span>
-                                </>
-                              ) : (
-                                <>
-                                  <Plus className="h-3.5 w-3.5" />
-                                  <span>{t("addToCart")}</span>
-                                </>
-                              )}
-                            </button>
+                            )
                           )}
                         </div>
                       </div>
@@ -845,8 +848,8 @@ function MenuPage() {
           <span>{lang === "ar" ? `الأقسام (${anfasCategories.length})` : `Categories (${anfasCategories.length})`}</span>
         </button>
 
-        {/* Floating Items Count & Price Pill */}
-        {totalItemCount > 0 && (
+        {/* Floating Items Count & Price Pill (Guarded by ENABLE_ONLINE_ORDERING) */}
+        {ENABLE_ONLINE_ORDERING && totalItemCount > 0 && (
           <button
             onClick={openCart}
             className="shrink-0 flex items-center gap-2 px-4 sm:px-5 py-3 rounded-full bg-primary text-primary-foreground backdrop-blur-xl border border-white/20 shadow-2xl text-xs font-bold active:scale-95 hover:scale-105 transition-all cursor-pointer animate-in fade-in zoom-in-95 duration-300"

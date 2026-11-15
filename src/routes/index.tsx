@@ -27,6 +27,7 @@ import interiorFamily from "../assets/interior-family.jpg";
 import { useReveal } from "../hooks/useReveal";
 import { useLanguage } from "../lib/LanguageContext";
 import { useCart } from "../lib/CartContext";
+import { ENABLE_ONLINE_ORDERING } from "../config/orderConfig";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -196,22 +197,16 @@ function Home() {
             {t("heroDesc")}
           </p>
           <div
-            className="mt-10 flex flex-wrap items-center justify-center gap-3 anim-fade-up"
+            className="mt-10 flex items-center justify-center anim-fade-up"
             style={{ animationDelay: "560ms" }}
           >
             <Link
               to="/menu"
-              className="group inline-flex items-center gap-2 rounded-full bg-primary px-7 py-3.5 text-sm font-bold text-primary-foreground shadow-lg hover:bg-brand-deep hover:-translate-y-0.5 hover:shadow-xl transition-all duration-300 cursor-pointer"
+              className="group inline-flex items-center justify-center gap-3.5 rounded-full bg-gradient-to-r from-primary via-[#b93815] to-primary bg-[length:200%_auto] px-9 py-4 sm:px-12 sm:py-5 text-base sm:text-xl font-black text-primary-foreground shadow-2xl shadow-primary/45 hover:shadow-primary/70 border border-white/25 hover:scale-[1.03] hover:-translate-y-1 active:scale-[0.98] transition-all duration-300 cursor-pointer tracking-wide"
             >
-              <ShoppingBag className="h-4 w-4" />
-              <span>{t("orderNow")}</span>
-              <ArrowLeft className="h-4 w-4 transition-transform duration-300 group-hover:-translate-x-0.5 rtl:group-hover:-translate-x-0.5 ltr:rotate-180 ltr:group-hover:translate-x-0.5" />
-            </Link>
-            <Link
-              to="/menu"
-              className="inline-flex items-center gap-2 rounded-full border border-white/40 bg-white/5 px-6 py-3.5 text-sm font-medium text-white backdrop-blur hover:bg-white/10 hover:-translate-y-0.5 transition-all duration-300"
-            >
-              {t("viewMenu")}
+              <UtensilsCrossed className="h-5 w-5 sm:h-6 sm:w-6 transition-transform duration-300 group-hover:rotate-12" />
+              <span>{t("viewMenu")}</span>
+              <ArrowLeft className="h-5 w-5 sm:h-6 sm:w-6 transition-transform duration-300 group-hover:-translate-x-1.5 rtl:group-hover:-translate-x-1.5 ltr:rotate-180 ltr:group-hover:translate-x-1.5" />
             </Link>
           </div>
         </div>
@@ -303,7 +298,7 @@ function Home() {
                       </div>
 
                       {/* In-Cart Pill on Image Top Corner if added */}
-                      {quantityInCart > 0 && (
+                      {ENABLE_ONLINE_ORDERING && quantityInCart > 0 && (
                         <div className="absolute bottom-3 right-3 rtl:right-3 ltr:left-3 px-2.5 py-1 rounded-full bg-emerald-600/95 backdrop-blur-md text-white text-xs font-bold flex items-center gap-1.5 shadow-md animate-in fade-in zoom-in-90 duration-200">
                           <Check className="h-3.5 w-3.5" />
                           <span>
@@ -335,59 +330,69 @@ function Home() {
                       <span className="text-xs font-bold text-muted-foreground">{t("sar")}</span>
                     </div>
 
-                    {/* Stepper or Add to Bag Button */}
-                    {quantityInCart > 0 && cartEntry ? (
-                      <div className="flex items-center gap-1.5 p-1 rounded-full bg-cream border border-border/80 shadow-xs">
+                    {/* Stepper or Add to Bag Button (Guarded by ENABLE_ONLINE_ORDERING) */}
+                    {ENABLE_ONLINE_ORDERING ? (
+                      quantityInCart > 0 && cartEntry ? (
+                        <div className="flex items-center gap-1.5 p-1 rounded-full bg-cream border border-border/80 shadow-xs">
+                          <button
+                            type="button"
+                            onClick={() => {
+                              if (cartEntry.quantity === 1) {
+                                removeItem(cartEntry.cartItemId);
+                              } else {
+                                updateQuantity(cartEntry.cartItemId, -1);
+                              }
+                            }}
+                            className="h-7 w-7 rounded-full bg-background border border-border/80 flex items-center justify-center text-ink hover:text-primary active:scale-90 transition-transform cursor-pointer"
+                            aria-label={lang === "ar" ? "تقليل الكمية" : "Decrease quantity"}
+                          >
+                            <Minus className="h-3 w-3" />
+                          </button>
+
+                          <span className="px-2 font-mono font-bold text-xs text-ink min-w-[20px] text-center">
+                            {quantityInCart}
+                          </span>
+
+                          <button
+                            type="button"
+                            onClick={() => updateQuantity(cartEntry.cartItemId, 1)}
+                            className="h-7 w-7 rounded-full bg-primary text-primary-foreground flex items-center justify-center hover:bg-brand-deep active:scale-90 transition-transform cursor-pointer"
+                            aria-label={lang === "ar" ? "زيادة الكمية" : "Increase quantity"}
+                          >
+                            <Plus className="h-3 w-3" />
+                          </button>
+                        </div>
+                      ) : (
                         <button
                           type="button"
-                          onClick={() => {
-                            if (cartEntry.quantity === 1) {
-                              removeItem(cartEntry.cartItemId);
-                            } else {
-                              updateQuantity(cartEntry.cartItemId, -1);
-                            }
-                          }}
-                          className="h-7 w-7 rounded-full bg-background border border-border/80 flex items-center justify-center text-ink hover:text-primary active:scale-90 transition-transform cursor-pointer"
-                          aria-label={lang === "ar" ? "تقليل الكمية" : "Decrease quantity"}
+                          onClick={() => handleAddDish(d)}
+                          className={`inline-flex items-center gap-1.5 px-4 py-2.5 rounded-full text-xs font-bold shadow-sm active:scale-95 transition-all duration-200 cursor-pointer ${
+                            isJustAdded
+                              ? "bg-emerald-600 text-white"
+                              : "bg-primary text-primary-foreground hover:bg-brand-deep hover:shadow-md"
+                          }`}
                         >
-                          <Minus className="h-3 w-3" />
+                          {isJustAdded ? (
+                            <>
+                              <Check className="h-3.5 w-3.5" />
+                              <span>{lang === "ar" ? "تمت الإضافة" : "Added"}</span>
+                            </>
+                          ) : (
+                            <>
+                              <Plus className="h-3.5 w-3.5" />
+                              <span>{t("addToCart")}</span>
+                            </>
+                          )}
                         </button>
-
-                        <span className="px-2 font-mono font-bold text-xs text-ink min-w-[20px] text-center">
-                          {quantityInCart}
-                        </span>
-
-                        <button
-                          type="button"
-                          onClick={() => updateQuantity(cartEntry.cartItemId, 1)}
-                          className="h-7 w-7 rounded-full bg-primary text-primary-foreground flex items-center justify-center hover:bg-brand-deep active:scale-90 transition-transform cursor-pointer"
-                          aria-label={lang === "ar" ? "زيادة الكمية" : "Increase quantity"}
-                        >
-                          <Plus className="h-3 w-3" />
-                        </button>
-                      </div>
+                      )
                     ) : (
-                      <button
-                        type="button"
-                        onClick={() => handleAddDish(d)}
-                        className={`inline-flex items-center gap-1.5 px-4 py-2.5 rounded-full text-xs font-bold shadow-sm active:scale-95 transition-all duration-200 cursor-pointer ${
-                          isJustAdded
-                            ? "bg-emerald-600 text-white"
-                            : "bg-primary text-primary-foreground hover:bg-brand-deep hover:shadow-md"
-                        }`}
+                      <Link
+                        to="/menu"
+                        className="inline-flex items-center gap-1 px-3.5 py-1.5 rounded-full text-xs font-bold text-primary hover:text-brand-deep bg-primary/10 hover:bg-primary/20 transition-all cursor-pointer"
                       >
-                        {isJustAdded ? (
-                          <>
-                            <Check className="h-3.5 w-3.5" />
-                            <span>{lang === "ar" ? "تمت الإضافة" : "Added"}</span>
-                          </>
-                        ) : (
-                          <>
-                            <Plus className="h-3.5 w-3.5" />
-                            <span>{t("addToCart")}</span>
-                          </>
-                        )}
-                      </button>
+                        <span>{t("viewMenu")}</span>
+                        <ArrowLeft className="h-3 w-3 rtl:rotate-0 ltr:rotate-180" />
+                      </Link>
                     )}
                   </div>
                 </article>

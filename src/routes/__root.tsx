@@ -15,6 +15,7 @@ import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
 import { LanguageProvider, useLanguage } from "../lib/LanguageContext";
 import { CartProvider, useCart } from "../lib/CartContext";
+import { ENABLE_ONLINE_ORDERING } from "../config/orderConfig";
 import AnfasCartDrawer from "../components/AnfasCartDrawer";
 import AnfasProductCustomizerModal from "../components/AnfasProductCustomizerModal";
 import AnfasOrderTrackerModal from "../components/AnfasOrderTrackerModal";
@@ -223,11 +224,15 @@ function RootComponent() {
             </main>
             <SiteFooter />
           </div>
-          {/* Wasel Global Ordering Modals */}
-          <AnfasCartDrawer />
-          <AnfasProductCustomizerModal />
-          <AnfasOrderTrackerModal />
-          <AnfasTaqyeemiModal />
+          {/* Wasel Global Ordering Modals (Guarded by ENABLE_ONLINE_ORDERING toggle) */}
+          {ENABLE_ONLINE_ORDERING && (
+            <>
+              <AnfasCartDrawer />
+              <AnfasProductCustomizerModal />
+              <AnfasOrderTrackerModal />
+              <AnfasTaqyeemiModal />
+            </>
+          )}
         </CartProvider>
       </LanguageProvider>
     </QueryClientProvider>
@@ -291,20 +296,22 @@ function SiteHeader() {
         </nav>
 
         <div className="flex items-center gap-2">
-          {/* Brand Red Cart Button */}
-          <button
-            onClick={openCart}
-            aria-label={t("cart")}
-            className="inline-flex items-center gap-2 rounded-full bg-primary px-3.5 sm:px-4 py-2 text-xs sm:text-sm font-bold text-primary-foreground shadow-sm hover:bg-brand-deep hover:-translate-y-0.5 transition-all duration-300 cursor-pointer"
-          >
-            <ShoppingBag className="h-4 w-4" />
-            <span>{t("cart")}</span>
-            {totalItemCount > 0 && (
-              <span className="grid h-5 min-w-5 px-1 place-items-center rounded-full bg-white text-primary text-[11px] font-bold font-mono shadow-2xs">
-                {totalItemCount}
-              </span>
-            )}
-          </button>
+          {/* Brand Red Cart Button (Guarded by ENABLE_ONLINE_ORDERING toggle) */}
+          {ENABLE_ONLINE_ORDERING && (
+            <button
+              onClick={openCart}
+              aria-label={t("cart")}
+              className="inline-flex items-center gap-2 rounded-full bg-primary px-3.5 sm:px-4 py-2 text-xs sm:text-sm font-bold text-primary-foreground shadow-sm hover:bg-brand-deep hover:-translate-y-0.5 transition-all duration-300 cursor-pointer"
+            >
+              <ShoppingBag className="h-4 w-4" />
+              <span>{t("cart")}</span>
+              {totalItemCount > 0 && (
+                <span className="grid h-5 min-w-5 px-1 place-items-center rounded-full bg-white text-primary text-[11px] font-bold font-mono shadow-2xs">
+                  {totalItemCount}
+                </span>
+              )}
+            </button>
+          )}
 
           {/* Mobile lang toggle */}
           <button
