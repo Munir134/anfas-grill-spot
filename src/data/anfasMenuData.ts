@@ -1536,7 +1536,7 @@ export const anfasCategories: MenuCategory[] = [
         price: "٥",
         priceNum: 5,
         calories: 0,
-        img: "/dishes/drink-water-glass.webp?v=4",
+        img: "/dishes/drink-water-glass.webp?v=5",
       },
     ],
   },
