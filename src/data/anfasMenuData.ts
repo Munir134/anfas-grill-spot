@@ -1528,6 +1528,17 @@ export const anfasCategories: MenuCategory[] = [
         img: "/dishes/drink-pepsi-extra.webp?v=4",
       },
       {
+        id: "p-anfas-water-glass",
+        nameAr: "مياه زجاج",
+        nameEn: "Glass Water",
+        descAr: "",
+        descEn: "",
+        price: "٥",
+        priceNum: 5,
+        calories: 0,
+        img: "/dishes/drink-water-glass.webp?v=4",
+      },
+      {
         id: "p-anfas-water-600ml",
         nameAr: "مياه 600 ملى",
         nameEn: "Water 600 ml",
