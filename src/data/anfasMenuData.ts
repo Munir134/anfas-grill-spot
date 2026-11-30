@@ -1538,17 +1538,6 @@ export const anfasCategories: MenuCategory[] = [
         calories: 0,
         img: "/dishes/drink-water-glass.webp?v=4",
       },
-      {
-        id: "p-anfas-water-600ml",
-        nameAr: "مياه زجاج",
-        nameEn: "Glass Water",
-        descAr: "",
-        descEn: "",
-        price: "٥",
-        priceNum: 5,
-        calories: 0,
-        img: "/dishes/drink-water-600ml.webp?v=3",
-      },
     ],
   },
 ];
